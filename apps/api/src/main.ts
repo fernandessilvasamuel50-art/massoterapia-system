@@ -6,10 +6,14 @@ import { PrismaService } from "./prisma/prisma.service";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const frontendUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
 
   app.enableCors({
-    origin: [frontendUrl, "http://localhost:3000", "http://127.0.0.1:3000"],
+    origin: [
+      process.env.FRONTEND_URL ?? "http://localhost:3000",
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+      "https://massoterapia-system-dzf60qcl8.vercel.app"
+    ],
     credentials: true
   });
 
@@ -18,15 +22,22 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      transformOptions: { enableImplicitConversion: true }
+      transformOptions: {
+        enableImplicitConversion: true
+      }
     })
   );
+
   app.useGlobalFilters(new PrismaExceptionFilter());
 
   const prismaService = app.get(PrismaService);
   await prismaService.enableShutdownHooks(app);
 
-  await app.listen(Number(process.env.PORT ?? 3001));
+  const port = Number(process.env.PORT ?? 3001);
+
+  await app.listen(port);
+
+  console.log(`🚀 API rodando na porta ${port}`);
 }
 
 void bootstrap();
