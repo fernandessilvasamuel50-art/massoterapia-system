@@ -16,6 +16,46 @@ export class RegisterDto {
   phone: string;
 
   @IsString()
+  @MinLength(2)
+  @MaxLength(160)
+  addressStreet: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(30)
+  addressNumber: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  addressComplement?: string;
+
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  addressNeighborhood: string;
+
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  addressCity: string;
+
+  @IsString()
+  @MinLength(2)
+  @MaxLength(2)
+  addressState: string;
+
+  @IsString()
+  @MinLength(8)
+  @MaxLength(12)
+  addressZipCode: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  addressReference?: string;
+
+  @IsString()
   @MinLength(8)
   @MaxLength(72)
   @Matches(/^(?=.*[A-Z])(?=.*\d).+$/, {

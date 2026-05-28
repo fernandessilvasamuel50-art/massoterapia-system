@@ -14,11 +14,12 @@ enum Role {
 }
 
 enum AppointmentStatus {
-  PENDING
+  PENDING_ANALYSIS
   CONFIRMED
   COMPLETED
   CANCELLED
   NO_SHOW
+  RESCHEDULE_REQUESTED
 }
 
 enum RiskLevel {
@@ -39,6 +40,14 @@ model User {
   name         String
   email        String        @unique
   phone        String
+  addressStreet String?
+  addressNumber String?
+  addressComplement String?
+  addressNeighborhood String?
+  addressCity String?
+  addressState String?
+  addressZipCode String?
+  addressReference String?
   passwordHash String
   role         Role          @default(CLIENT)
   birthDate    DateTime?
@@ -116,7 +125,7 @@ model Appointment {
   userId        String            @db.Uuid
   scheduledDate DateTime
   scheduledTime String
-  status        AppointmentStatus @default(PENDING)
+  status        AppointmentStatus @default(PENDING_ANALYSIS)
   notes         String?
   internalNotes String?
   createdAt     DateTime          @default(now())

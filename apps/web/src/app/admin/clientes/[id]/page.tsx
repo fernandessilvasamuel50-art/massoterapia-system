@@ -3,10 +3,11 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Role } from "@massoterapia/shared";
-import { AnamnesisDetails, StatusBadge } from "@/components/admin";
+import { AnamnesisDetails, StatusBadge, WhatsAppButton } from "@/components/admin";
 import { AppShell } from "@/components/layout";
 import { Alert, Button, Card, CardContent, CardHeader, EmptyState, LoadingState, PageHeader, Textarea } from "@/components/ui";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { formatAddress } from "@/lib/address";
 import { adminService } from "@/services/admin.service";
 import { AdminClientDetail } from "@/types/api";
 
@@ -63,13 +64,19 @@ export default function AdminClienteDetalhePage() {
           <>
             <Card>
               <CardHeader>
-                <h2 className="text-base font-semibold text-graphite-900">{client.name}</h2>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="text-base font-semibold text-graphite-900">{client.name}</h2>
+                  <WhatsAppButton phone={client.phone} name={client.name} />
+                </div>
               </CardHeader>
               <CardContent className="grid gap-3 md:grid-cols-2">
                 <Info label="E-mail" value={client.email} />
                 <Info label="Telefone" value={client.phone} />
                 <Info label="Nascimento" value={formatDate(client.birthDate)} />
                 <Info label="Cadastro" value={formatDateTime(client.createdAt)} />
+                <div className="md:col-span-2">
+                  <Info label="Endereco de atendimento" value={formatAddress(client)} />
+                </div>
               </CardContent>
             </Card>
 
@@ -94,7 +101,10 @@ export default function AdminClienteDetalhePage() {
                         <p className="mt-1 text-sm text-graphite-500">{appointment.notes || "Sem observação do cliente."}</p>
                         {appointment.internalNotes ? <p className="mt-1 text-sm text-graphite-600">Interno: {appointment.internalNotes}</p> : null}
                       </div>
-                      <StatusBadge status={appointment.status} />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge status={appointment.status} />
+                        <WhatsAppButton phone={client.phone} name={client.name} compact />
+                      </div>
                     </div>
                   ))
                 ) : (
@@ -143,7 +153,7 @@ function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-graphite-100 bg-graphite-50/60 p-3">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-graphite-400">{label}</p>
-      <p className="mt-1 text-sm font-medium text-graphite-800">{value}</p>
+      <p className="mt-1 whitespace-pre-line text-sm font-medium text-graphite-800">{value}</p>
     </div>
   );
 }

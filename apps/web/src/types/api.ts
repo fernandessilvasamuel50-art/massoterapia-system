@@ -23,6 +23,14 @@ export type RegisterInput = {
   phone: string;
   password: string;
   birthDate?: string;
+  addressStreet: string;
+  addressNumber: string;
+  addressComplement?: string;
+  addressNeighborhood: string;
+  addressCity: string;
+  addressState: string;
+  addressZipCode: string;
+  addressReference?: string;
 };
 
 export type DashboardStats = {
@@ -39,6 +47,14 @@ export type AdminClientSummary = {
   name: string;
   email: string;
   phone: string;
+  addressStreet: string | null;
+  addressNumber: string | null;
+  addressComplement: string | null;
+  addressNeighborhood: string | null;
+  addressCity: string | null;
+  addressState: string | null;
+  addressZipCode: string | null;
+  addressReference: string | null;
   birthDate: string | null;
   createdAt: string;
   updatedAt: string;

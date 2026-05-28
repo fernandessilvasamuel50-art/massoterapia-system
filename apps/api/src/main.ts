@@ -4,17 +4,35 @@ import { AppModule } from "./app.module";
 import { PrismaExceptionFilter } from "./common/filters/prisma-exception.filter";
 import { PrismaService } from "./prisma/prisma.service";
 
+function buildCorsOrigins(): string[] {
+  const frontendUrl = process.env.FRONTEND_URL;
+  const extraOrigins = process.env.CORS_ORIGINS;
+
+  const origins = [
+    frontendUrl,
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://massoterapia-system-dzf60qcl8.vercel.app",
+  ];
+
+  if (extraOrigins) {
+    origins.push(
+      ...extraOrigins
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+    );
+  }
+
+  return Array.from(new Set(origins.filter(Boolean))) as string[];
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors({
-    origin: [
-      process.env.FRONTEND_URL ?? "http://localhost:3000",
-      "http://localhost:3000",
-      "http://127.0.0.1:3000",
-      "https://massoterapia-system-dzf60qcl8.vercel.app"
-    ],
-    credentials: true
+    origin: buildCorsOrigins(),
+    credentials: true,
   });
 
   app.useGlobalPipes(
@@ -23,8 +41,8 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
       transform: true,
       transformOptions: {
-        enableImplicitConversion: true
-      }
+        enableImplicitConversion: true,
+      },
     })
   );
 

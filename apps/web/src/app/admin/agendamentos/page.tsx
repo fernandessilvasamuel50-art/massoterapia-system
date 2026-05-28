@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { AppointmentStatus, appointmentStatusLabels, Role } from "@massoterapia/shared";
-import { StatusBadge } from "@/components/admin";
+import { StatusBadge, WhatsAppButton } from "@/components/admin";
 import { AppShell } from "@/components/layout";
 import { Alert, Button, Card, CardContent, EmptyState, Input, LoadingState, PageHeader, Select, Textarea } from "@/components/ui";
 import { formatDate } from "@/lib/format";
@@ -121,9 +121,12 @@ export default function AdminAgendamentosPage() {
                     value={notesDraft[appointment.id] ?? ""}
                     onChange={(event) => setNotesDraft((current) => ({ ...current, [appointment.id]: event.target.value }))}
                   />
-                  <Button type="button" variant="outline" isLoading={savingId === appointment.id} onClick={() => void saveInternalNotes(appointment.id)}>
-                    Salvar nota
-                  </Button>
+                  <div className="grid gap-2">
+                    <WhatsAppButton phone={appointment.user.phone} name={appointment.user.name} compact />
+                    <Button type="button" variant="outline" isLoading={savingId === appointment.id} onClick={() => void saveInternalNotes(appointment.id)}>
+                      Salvar nota
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}

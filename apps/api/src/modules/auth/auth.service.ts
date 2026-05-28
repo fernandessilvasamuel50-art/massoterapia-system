@@ -2,6 +2,7 @@ import { ConflictException, Injectable, UnauthorizedException } from "@nestjs/co
 import { ConfigService } from "@nestjs/config";
 import { JwtService, JwtSignOptions } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
+import { MailService } from "../mail/mail.service";
 import { publicUserSelect, UsersService } from "../users/users.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { LoginDto } from "./dto/login.dto";
@@ -13,7 +14,8 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
-    private readonly configService: ConfigService
+    private readonly configService: ConfigService,
+    private readonly mailService: MailService
   ) {}
 
   async register(dto: RegisterDto) {
@@ -27,9 +29,19 @@ export class AuthService {
       name: dto.name.trim(),
       email: dto.email.trim().toLowerCase(),
       phone: dto.phone.trim(),
+      addressStreet: dto.addressStreet,
+      addressNumber: dto.addressNumber,
+      addressComplement: dto.addressComplement,
+      addressNeighborhood: dto.addressNeighborhood,
+      addressCity: dto.addressCity,
+      addressState: dto.addressState.toUpperCase(),
+      addressZipCode: dto.addressZipCode,
+      addressReference: dto.addressReference,
       passwordHash,
       birthDate: dto.birthDate
     });
+
+    void this.mailService.sendWelcomeEmail(user);
 
     return this.buildAuthResponse(user);
   }

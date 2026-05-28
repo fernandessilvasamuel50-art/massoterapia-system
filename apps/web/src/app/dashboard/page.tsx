@@ -8,10 +8,13 @@ import { AnamnesisSummary, AppointmentList } from "@/components/client";
 import { Alert, Card, CardContent, EmptyState, LoadingState, PageHeader } from "@/components/ui";
 import { useAnamnesis } from "@/hooks/useAnamnesis";
 import { useAppointments } from "@/hooks/useAppointments";
+import { useAuth } from "@/hooks/useAuth";
+import { formatAddress } from "@/lib/address";
 
 export default function DashboardPage() {
   const anamnesisState = useAnamnesis();
   const appointmentsState = useAppointments();
+  const { user } = useAuth();
   const upcoming = appointmentsState.appointments.slice(0, 3);
 
   return (
@@ -33,6 +36,15 @@ export default function DashboardPage() {
           <QuickCard icon={CalendarPlus} title="Agendamentos" value={String(appointmentsState.appointments.length)} />
           <QuickCard icon={FilePenLine} title="Atualização" value={anamnesisState.anamnesis ? "Disponível" : "Necessária"} />
         </div>
+
+        {user ? (
+          <Card>
+            <CardContent>
+              <p className="text-sm font-semibold text-graphite-900">Endereco de atendimento</p>
+              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-graphite-600">{formatAddress(user)}</p>
+            </CardContent>
+          </Card>
+        ) : null}
 
         {anamnesisState.error ? <Alert variant="danger">{anamnesisState.error}</Alert> : null}
         {anamnesisState.isLoading ? (

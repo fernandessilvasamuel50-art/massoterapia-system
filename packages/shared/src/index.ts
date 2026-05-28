@@ -4,11 +4,12 @@ export enum Role {
 }
 
 export enum AppointmentStatus {
-  PENDING = "PENDING",
+  PENDING_ANALYSIS = "PENDING_ANALYSIS",
   CONFIRMED = "CONFIRMED",
   COMPLETED = "COMPLETED",
   CANCELLED = "CANCELLED",
-  NO_SHOW = "NO_SHOW"
+  NO_SHOW = "NO_SHOW",
+  RESCHEDULE_REQUESTED = "RESCHEDULE_REQUESTED"
 }
 
 export enum RiskLevel {
@@ -35,11 +36,12 @@ export const massageTypeLabels: Record<MassageType, string> = {
 };
 
 export const appointmentStatusLabels: Record<AppointmentStatus, string> = {
-  [AppointmentStatus.PENDING]: "Pendente",
+  [AppointmentStatus.PENDING_ANALYSIS]: "Em análise",
   [AppointmentStatus.CONFIRMED]: "Confirmado",
   [AppointmentStatus.COMPLETED]: "Concluído",
   [AppointmentStatus.CANCELLED]: "Cancelado",
-  [AppointmentStatus.NO_SHOW]: "Não compareceu"
+  [AppointmentStatus.NO_SHOW]: "Não compareceu",
+  [AppointmentStatus.RESCHEDULE_REQUESTED]: "Reagendamento solicitado"
 };
 
 export const riskLevelLabels: Record<RiskLevel, string> = {
@@ -53,6 +55,14 @@ export type UserProfile = {
   name: string;
   email: string;
   phone: string;
+  addressStreet: string | null;
+  addressNumber: string | null;
+  addressComplement: string | null;
+  addressNeighborhood: string | null;
+  addressCity: string | null;
+  addressState: string | null;
+  addressZipCode: string | null;
+  addressReference: string | null;
   role: Role;
   birthDate: string | null;
   createdAt: string;

@@ -17,7 +17,9 @@ export class ClientsService {
       where.OR = [
         { name: { contains: term, mode: "insensitive" } },
         { email: { contains: term, mode: "insensitive" } },
-        { phone: { contains: term, mode: "insensitive" } }
+        { phone: { contains: term, mode: "insensitive" } },
+        { addressNeighborhood: { contains: term, mode: "insensitive" } },
+        { addressCity: { contains: term, mode: "insensitive" } }
       ];
     }
 
@@ -28,6 +30,14 @@ export class ClientsService {
         name: true,
         email: true,
         phone: true,
+        addressStreet: true,
+        addressNumber: true,
+        addressComplement: true,
+        addressNeighborhood: true,
+        addressCity: true,
+        addressState: true,
+        addressZipCode: true,
+        addressReference: true,
         birthDate: true,
         createdAt: true,
         updatedAt: true,
@@ -65,6 +75,14 @@ export class ClientsService {
         name: true,
         email: true,
         phone: true,
+        addressStreet: true,
+        addressNumber: true,
+        addressComplement: true,
+        addressNeighborhood: true,
+        addressCity: true,
+        addressState: true,
+        addressZipCode: true,
+        addressReference: true,
         birthDate: true,
         createdAt: true,
         updatedAt: true,

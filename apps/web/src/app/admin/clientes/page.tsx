@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Role } from "@massoterapia/shared";
-import { RiskBadge, StatusBadge } from "@/components/admin";
+import { RiskBadge, StatusBadge, WhatsAppButton } from "@/components/admin";
 import { AppShell } from "@/components/layout";
 import { Alert, Button, Card, CardContent, EmptyState, Input, LoadingState, PageHeader } from "@/components/ui";
 import { formatDate } from "@/lib/format";
@@ -64,6 +64,9 @@ export default function AdminClientesPage() {
                       </Link>
                       <p className="mt-1 text-sm text-graphite-500">{client.email}</p>
                       <p className="text-sm text-graphite-500">{client.phone}</p>
+                      <p className="text-sm text-graphite-500">
+                        {[client.addressNeighborhood, client.addressCity, client.addressState].filter(Boolean).join(" - ") || "Endereco nao informado"}
+                      </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <RiskBadge risk={client.anamnesis?.riskLevel ?? null} />
@@ -81,9 +84,12 @@ export default function AdminClientesPage() {
                         <p className="text-sm text-graphite-500">Sem agendamentos</p>
                       )}
                     </div>
-                    <Link className="inline-flex h-10 items-center justify-center rounded-lg border border-sage-200 px-4 text-sm font-semibold text-sage-800 hover:bg-sage-50" href={`/admin/clientes/${client.id}`}>
-                      Ver detalhes
-                    </Link>
+                    <div className="flex flex-wrap gap-2 lg:justify-end">
+                      <WhatsAppButton phone={client.phone} name={client.name} compact />
+                      <Link className="inline-flex h-10 items-center justify-center rounded-lg border border-sage-200 px-4 text-sm font-semibold text-sage-800 hover:bg-sage-50" href={`/admin/clientes/${client.id}`}>
+                        Ver detalhes
+                      </Link>
+                    </div>
                   </CardContent>
                 </Card>
               );

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AppointmentStatus, Prisma } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
+import { MailService } from "../mail/mail.service";
 import { CreateAppointmentDto } from "./dto/create-appointment.dto";
 import { UpdateAppointmentStatusDto } from "./dto/update-appointment-status.dto";
 import { UpdateInternalNotesDto } from "./dto/update-internal-notes.dto";
@@ -11,36 +12,53 @@ const appointmentIncludeUser = {
       id: true,
       name: true,
       email: true,
-      phone: true
+      phone: true,
+      addressStreet: true,
+      addressNumber: true,
+      addressComplement: true,
+      addressNeighborhood: true,
+      addressCity: true,
+      addressState: true,
+      addressZipCode: true,
+      addressReference: true
     }
   }
 } satisfies Prisma.AppointmentInclude;
 
 @Injectable()
 export class AppointmentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mailService: MailService
+  ) {}
 
   async create(userId: string, dto: CreateAppointmentDto) {
     const anamnesis = await this.prisma.anamnesis.findUnique({ where: { userId } });
     if (!anamnesis) {
-      throw new BadRequestException("Preencha a ficha de anamnese antes de agendar uma sessão.");
+      throw new BadRequestException("Preencha a ficha de anamnese antes de agendar uma sessao.");
     }
 
     if (!dto.anamnesisConfirmed) {
-      throw new BadRequestException("Confirme que as informações da ficha continuam atualizadas.");
+      throw new BadRequestException("Confirme que as informacoes da ficha continuam atualizadas.");
     }
 
     const scheduledDate = this.parseDateOnly(dto.scheduledDate);
 
-    return this.prisma.appointment.create({
+    const appointment = await this.prisma.appointment.create({
       data: {
         userId,
         scheduledDate,
         scheduledTime: dto.scheduledTime,
         notes: this.cleanText(dto.notes),
-        status: AppointmentStatus.PENDING
-      }
+        status: AppointmentStatus.PENDING_ANALYSIS
+      },
+      include: appointmentIncludeUser
     });
+
+    void this.mailService.sendAppointmentRequestedEmail(appointment.user, appointment);
+    void this.mailService.sendAdminNewAppointmentEmail(appointment);
+
+    return appointment;
   }
 
   getMine(userId: string) {
@@ -72,13 +90,23 @@ export class AppointmentsService {
   }
 
   async updateStatus(id: string, dto: UpdateAppointmentStatusDto) {
-    await this.ensureAppointmentExists(id);
+    const current = await this.ensureAppointmentExists(id);
 
-    return this.prisma.appointment.update({
+    const appointment = await this.prisma.appointment.update({
       where: { id },
       data: { status: dto.status },
       include: appointmentIncludeUser
     });
+
+    if (current.status !== dto.status && dto.status === AppointmentStatus.CONFIRMED) {
+      void this.mailService.sendAppointmentConfirmedEmail(appointment.user, appointment);
+    }
+
+    if (current.status !== dto.status && dto.status === AppointmentStatus.CANCELLED) {
+      void this.mailService.sendAppointmentCancelledEmail(appointment.user, appointment);
+    }
+
+    return appointment;
   }
 
   async updateInternalNotes(id: string, dto: UpdateInternalNotesDto) {
@@ -94,14 +122,16 @@ export class AppointmentsService {
   private async ensureAppointmentExists(id: string) {
     const appointment = await this.prisma.appointment.findUnique({ where: { id } });
     if (!appointment) {
-      throw new NotFoundException("Agendamento não encontrado.");
+      throw new NotFoundException("Agendamento nao encontrado.");
     }
+
+    return appointment;
   }
 
   private parseDateOnly(value: string) {
     const date = new Date(`${value.slice(0, 10)}T00:00:00.000Z`);
     if (Number.isNaN(date.getTime())) {
-      throw new BadRequestException("Data de agendamento inválida.");
+      throw new BadRequestException("Data de agendamento invalida.");
     }
     return date;
   }

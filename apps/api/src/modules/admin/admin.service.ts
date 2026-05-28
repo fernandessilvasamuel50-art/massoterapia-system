@@ -27,7 +27,7 @@ export class AdminService {
     ] = await Promise.all([
       this.prisma.user.count({ where: { role: Role.CLIENT, deletedAt: null } }),
       this.prisma.anamnesis.count(),
-      this.prisma.appointment.count({ where: { status: AppointmentStatus.PENDING } }),
+      this.prisma.appointment.count({ where: { status: AppointmentStatus.PENDING_ANALYSIS } }),
       this.prisma.appointment.count({
         where: {
           scheduledDate: {

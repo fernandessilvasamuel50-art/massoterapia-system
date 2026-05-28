@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma, RiskLevel } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
+import { MailService } from "../mail/mail.service";
 import { UpsertAnamnesisDto } from "./dto/upsert-anamnesis.dto";
 
 const anamnesisIncludeUser = {
@@ -10,6 +11,14 @@ const anamnesisIncludeUser = {
       name: true,
       email: true,
       phone: true,
+      addressStreet: true,
+      addressNumber: true,
+      addressComplement: true,
+      addressNeighborhood: true,
+      addressCity: true,
+      addressState: true,
+      addressZipCode: true,
+      addressReference: true,
       birthDate: true
     }
   }
@@ -17,7 +26,10 @@ const anamnesisIncludeUser = {
 
 @Injectable()
 export class AnamnesisService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mailService: MailService
+  ) {}
 
   getMine(userId: string) {
     return this.prisma.anamnesis.findUnique({
@@ -31,9 +43,13 @@ export class AnamnesisService {
       throw new ConflictException("Este cliente já possui uma ficha ativa. Use a edição para atualizar.");
     }
 
-    return this.prisma.anamnesis.create({
+    const anamnesis = await this.prisma.anamnesis.create({
       data: this.toCreateData(userId, dto)
     });
+
+    void this.notifyAnamnesisSubmitted(userId, anamnesis.riskLevel);
+
+    return anamnesis;
   }
 
   async updateMine(userId: string, dto: UpsertAnamnesisDto) {
@@ -42,13 +58,17 @@ export class AnamnesisService {
       throw new NotFoundException("Ficha de anamnese ainda não preenchida.");
     }
 
-    return this.prisma.anamnesis.update({
+    const anamnesis = await this.prisma.anamnesis.update({
       where: { userId },
       data: {
         ...this.toUpdateData(dto),
         version: { increment: 1 }
       }
     });
+
+    void this.notifyAnamnesisSubmitted(userId, anamnesis.riskLevel);
+
+    return anamnesis;
   }
 
   async getByUserForAdmin(userId: string) {
@@ -167,5 +187,16 @@ export class AnamnesisService {
   private cleanText(value?: string | null) {
     const cleaned = value?.trim();
     return cleaned ? cleaned : null;
+  }
+
+  private async notifyAnamnesisSubmitted(userId: string, riskLevel: RiskLevel) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, email: true, phone: true }
+    });
+
+    if (user) {
+      await this.mailService.sendAnamnesisSubmittedEmail(user, riskLevel);
+    }
   }
 }
