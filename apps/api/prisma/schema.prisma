@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum MassageType {
+  ESTETICA
+  RELAXANTE
+  DESPORTIVA
+  IDOSOS
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String
+  email        String        @unique
+  phone        String
+  passwordHash String
+  role         Role          @default(CLIENT)
+  birthDate    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  anamnesis    Anamnesis?
+  appointments Appointment[]
+  adminNotes   AdminNote[]   @relation("ClientNotes")
+  notesAuthored AdminNote[]  @relation("AdminNotes")
+
+  @@index([role])
+  @@index([deletedAt])
+}
+
+model Anamnesis {
+  id                              String        @id @default(uuid()) @db.Uuid
+  userId                          String        @unique @db.Uuid
+  massageTypes                    MassageType[]
+  isPregnant                      Boolean       @default(false)
+  pregnancyMonths                 Int?
+  familyCancer                    Boolean       @default(false)
+  familyCancerWho                 String?
+  hasImplants                     Boolean       @default(false)
+  implantsDetails                 String?
+  hadSurgery                      Boolean       @default(false)
+  surgeryDetails                  String?
+  hasHypertensionOrHypotension    Boolean       @default(false)
+  bloodPressure                   String?
+  heavyMenstruation               Boolean       @default(false)
+  heavyMenstruationDetails        String?
+  hasMyoma                        Boolean       @default(false)
+  usesIUD                         Boolean       @default(false)
+  hasOvarianCyst                  Boolean       @default(false)
+  ovarianCystDetails              String?
+  hasHernia                       Boolean       @default(false)
+  herniaDetails                   String?
+  hasPacemaker                    Boolean       @default(false)
+  hasRecentFracture               Boolean       @default(false)
+  recentFractureDetails           String?
+  hasCutsOrInjuries               Boolean       @default(false)
+  cutsOrInjuriesDetails           String?
+  hasBoneOrMuscleDegeneration     Boolean       @default(false)
+  degenerationDetails             String?
+  usesMedication                  Boolean       @default(false)
+  medicationDetails               String?
+  isUnderTreatment                Boolean       @default(false)
+  treatmentDetails                String?
+  smokes                          Boolean       @default(false)
+  drinksAlcohol                   Boolean       @default(false)
+  drinksWaterDaily                Boolean       @default(false)
+  waterCupsAverage                Int?
+  exercises                       Boolean       @default(false)
+  exerciseFrequency               String?
+  works                           Boolean       @default(false)
+  workDescription                 String?
+  studies                         Boolean       @default(false)
+  studyDescription                String?
+  additionalInfo                  String?
+  clientSignature                 String
+  acceptedTerms                   Boolean       @default(false)
+  riskLevel                       RiskLevel     @default(LOW)
+  version                         Int           @default(1)
+  createdAt                       DateTime      @default(now())
+  updatedAt                       DateTime      @updatedAt
+
+  user                            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([riskLevel])
+}
+
+model Appointment {
+  id            String            @id @default(uuid()) @db.Uuid
+  userId        String            @db.Uuid
+  scheduledDate DateTime
+  scheduledTime String
+  status        AppointmentStatus @default(PENDING)
+  notes         String?
+  internalNotes String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([scheduledDate])
+  @@index([status])
+}
+
+model AdminNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  adminId   String   @db.Uuid
+  note      String
+  createdAt DateTime @default(now())
+
+  user      User     @relation("ClientNotes", fields: [userId], references: [id], onDelete: Cascade)
+  admin     User     @relation("AdminNotes", fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([adminId])
+}
